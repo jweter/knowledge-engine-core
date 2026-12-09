@@ -44,7 +44,7 @@ def test_research_runtime_projection_translates_current_poetry_constraints() -> 
     assert "pymupdf>=1.24.7,<3.0.0" in requirements
     assert "rich>=13.7.1,<16.0.0" in requirements
     assert "click>=8.0,<8.6" in requirements
-    assert "cryptography>=50.0.0,<51.0.0" in requirements
+    assert "cryptography>=50,<52" in requirements
 
 
 def test_rendered_requirements_are_deterministic_and_explain_exclusions() -> None:
