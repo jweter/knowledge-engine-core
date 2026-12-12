@@ -462,14 +462,7 @@ class OnlineEvidenceBundle:
                     for raw in payload.get("excerpts", [])
                 ),
                 claims=tuple(
-                    EvidenceClaim(
-                        claim_id=raw["claim_id"],
-                        text=raw["text"],
-                        citations=tuple(
-                            Citation(x["excerpt_id"], EvidenceStance(x["stance"]))
-                            for x in raw.get("citations", [])
-                        ),
-                    )
+                    _claim_from_dict(raw)
                     for raw in payload.get("claims", [])
                 ),
                 provider_coverage=tuple(
@@ -484,6 +477,22 @@ class OnlineEvidenceBundle:
             if isinstance(error, OnlineEvidenceError):
                 raise
             raise OnlineEvidenceError(f"Malformed online evidence bundle: {error}") from error
+
+
+def _claim_from_dict(raw: Mapping[str, Any]) -> EvidenceClaim:
+    claim = EvidenceClaim(
+        claim_id=raw["claim_id"],
+        text=raw["text"],
+        citations=tuple(
+            Citation(x["excerpt_id"], EvidenceStance(x["stance"]))
+            for x in raw["citations"]
+        ),
+    )
+    if raw["status"] != claim.status.value:
+        raise OnlineEvidenceError(
+            f"Claim {claim.claim_id} status disagrees with its citations."
+        )
+    return claim
 
 
 def verify_against_retrieved_content(
