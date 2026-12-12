@@ -489,9 +489,7 @@ def _claim_from_dict(raw: Mapping[str, Any]) -> EvidenceClaim:
         ),
     )
     if raw["status"] != claim.status.value:
-        raise OnlineEvidenceError(
-            f"Claim {claim.claim_id} status disagrees with its citations."
-        )
+        raise OnlineEvidenceError(f"Claim {claim.claim_id} status disagrees with its citations.")
     return claim
 
 
