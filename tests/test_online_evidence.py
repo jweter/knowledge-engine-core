@@ -476,3 +476,35 @@ def test_bundle_rejects_duplicate_providers_and_unknown_completeness() -> None:
         OnlineEvidenceBundle(
             bundle.question, bundle.sources, bundle.excerpts, bundle.claims, completeness="mostly"
         )
+
+
+@pytest.mark.parametrize("status", ["supported", "contradicted", "insufficient_evidence", None])
+def test_wire_claim_status_must_match_citations(status: str | None) -> None:
+    bundle, _ = _bundle()
+    payload = bundle.to_dict()
+    payload["claims"][1]["status"] = status
+    with pytest.raises(OnlineEvidenceError, match="status disagrees with its citations"):
+        OnlineEvidenceBundle.from_dict(payload)
+
+
+@pytest.mark.parametrize("field", ["status", "citations"])
+def test_wire_claim_requires_status_and_citations(field: str) -> None:
+    bundle, _ = _bundle()
+    payload = bundle.to_dict()
+    del payload["claims"][0][field]
+    with pytest.raises(OnlineEvidenceError, match="Malformed"):
+        OnlineEvidenceBundle.from_dict(payload)
+
+
+def test_cli_rejects_misrepresented_contested_claim(tmp_path: Path) -> None:
+    bundle, contents = _bundle()
+    path = _write_bundle(tmp_path, bundle, contents)
+    payload = bundle.to_dict()
+    payload["claims"][1]["status"] = "supported"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    result = CliRunner().invoke(
+        entrypoint.app,
+        ["online-evidence-validate", str(path), "--contents-dir", str(tmp_path / "contents")],
+    )
+    assert result.exit_code == 1
+    assert "status disagrees with its citations" in " ".join(result.output.split())
