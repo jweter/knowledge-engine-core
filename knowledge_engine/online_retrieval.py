@@ -681,13 +681,38 @@ def extract_text(page: FetchedPage) -> str:
 # --- Retrieval of one source ------------------------------------------------------------
 
 
-def candidate_url(observation: ProviderObservation) -> str | None:
-    """The URL to retrieve for an observation: full text first, then the landing page."""
+_PMCID = re.compile(r"PMC[0-9]+", re.IGNORECASE)
+PMC_ARTICLE_URL = "https://pmc.ncbi.nlm.nih.gov/articles/{pmcid}/"
 
-    for url in (observation.full_text_url, observation.landing_url):
-        if url and url.strip():
-            return url.strip()
-    return None
+
+def _is_pdf_url(url: str) -> bool:
+    return urlsplit(url).path.lower().endswith(".pdf")
+
+
+def observation_urls(observation: ProviderObservation) -> list[str]:
+    """Pages to try for an observation, best first: full text, then the landing page.
+
+    An open-access article that has a PMC identifier is tried as its PMC article page first
+    whenever the provider's full-text link is missing or a PDF (this extractor reads text,
+    HTML and XML only), so the article text is quotable instead of "unsupported content type".
+    """
+
+    full_text = (observation.full_text_url or "").strip()
+    pmcid = (observation.pmcid or "").strip()
+    urls: list[str] = []
+    if _PMCID.fullmatch(pmcid) and (not full_text or _is_pdf_url(full_text)):
+        urls.append(PMC_ARTICLE_URL.format(pmcid=pmcid.upper()))
+    for url in (full_text, (observation.landing_url or "").strip()):
+        if url and url not in urls:
+            urls.append(url)
+    return urls
+
+
+def candidate_url(observation: ProviderObservation) -> str | None:
+    """The first URL to retrieve for an observation, or None when it has none."""
+
+    urls = observation_urls(observation)
+    return urls[0] if urls else None
 
 
 def retrieve_source(
@@ -939,10 +964,10 @@ def _retrievable_attempts(
     attempts: list[tuple[ProviderObservation, str]] = []
     seen: set[str] = set()
     for observation in candidate.observations:
-        for url in (observation.full_text_url, observation.landing_url):
-            if url and url.strip() and url.strip() not in seen:
-                seen.add(url.strip())
-                attempts.append((observation, url.strip()))
+        for url in observation_urls(observation):
+            if url not in seen:
+                seen.add(url)
+                attempts.append((observation, url))
     return attempts[:_MAX_URL_ATTEMPTS_PER_CANDIDATE]
 
 
