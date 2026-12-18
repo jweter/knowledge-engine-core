@@ -803,21 +803,52 @@ def _best_window(
     return best[1], best[2]
 
 
+MIN_PROSE_WORDS = 8
+_PAGE_FURNITURE = re.compile(
+    r"(?:(?:title|authors?|comments?|subjects?|journal reference|cite as)\s*:"
+    r"|(?:submitted on|\[submitted|view (?:a )?pdf|skip to main)\b)",
+    re.IGNORECASE,
+)
+
+
+def _is_prose(passage: str) -> bool:
+    """Running text, not a title, byline, keyword list or page furniture.
+
+    A title or "View a PDF of the paper titled ..." line repeats the question's words and
+    so outranks the abstract that actually says something, yet quoting it supports nothing.
+    """
+
+    stripped = passage.strip()
+    return (
+        len(stripped.split()) >= MIN_PROSE_WORDS
+        and _PAGE_FURNITURE.match(stripped) is None
+        and _SENTENCE_END.search(stripped + " ") is not None
+    )
+
+
 def select_excerpts(
     source_id: str, text: str, terms: frozenset[str], *, limit: int, max_chars: int
 ) -> list[EvidenceExcerpt]:
-    """The best-matching paragraphs of ``text`` as exact, offset-bearing excerpts."""
+    """The best-matching paragraphs of ``text`` as exact, offset-bearing excerpts.
+
+    Running prose is preferred over titles, bylines and page furniture; those are quoted
+    only when the source has no matching prose at all, so a short page still yields evidence.
+    """
 
     scored: list[tuple[float, int, int, int]] = []
+    prose: list[tuple[float, int, int, int]] = []
     for index, match in enumerate(_PARAGRAPH.finditer(text)):
         start, end = match.start(), match.end()
         if end - start > max_chars:  # a long paragraph: quote the window that matches best
             start, end = _best_window(text, start, end, terms, max_chars)
         found = {t for t in terms if t in text[start:end].lower()}
         if found:
-            scored.append((-len(found) / len(terms), index, start, end))
+            row = (-len(found) / len(terms), index, start, end)
+            scored.append(row)
+            if _is_prose(text[start:end]):
+                prose.append(row)
     excerpts: list[EvidenceExcerpt] = []
-    for _score, index, start, end in sorted(scored)[:limit]:
+    for _score, index, start, end in sorted(prose or scored)[:limit]:
         excerpts.append(
             EvidenceExcerpt.quote(
                 source_id, text[start:end], char_start=start, locator=f"paragraph {index + 1}"

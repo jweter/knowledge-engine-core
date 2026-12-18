@@ -17,6 +17,13 @@ and uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   then its original links. The same real question went from 0 retrieved sources to 2
   retrieved sources and 6 verified excerpts.
 
+- **Online excerpts quote prose, not page furniture**: `ke online-research` ranked paragraphs
+  by question-word overlap, so a title or a "View a PDF of the paper titled ..." line
+  (which repeats the question's words) outranked the abstract. Excerpt selection now prefers
+  running prose (at least 8 words, a sentence end, not a `Title:`/`Authors:` label or page
+  navigation) and quotes the other lines only when a source has no matching prose. A real
+  arXiv run went from 9 mostly-furniture excerpts to 3 abstract excerpts.
+
 ### Added
 
 - **Online evidence bundle provider coverage (issue #433 item 2)**: the
