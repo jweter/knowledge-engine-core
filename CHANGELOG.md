@@ -9,6 +9,14 @@ and uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **Open-access PubMed articles are retrieved as readable PMC pages**: `ke online-research`
+  was handed a PDF `full_text_url` for open-access PubMed candidates, which the extractor
+  (text, HTML and XML only) rejects as "unsupported content type", so a real biomedical
+  question retrieved 0 sources. A candidate with a PMC identifier whose full-text link is
+  missing or a PDF is now tried as `https://pmc.ncbi.nlm.nih.gov/articles/PMC<id>/` first,
+  then its original links. The same real question went from 0 retrieved sources to 2
+  retrieved sources and 6 verified excerpts.
+
 - **Online excerpts quote prose, not page furniture**: `ke online-research` ranked paragraphs
   by question-word overlap, so a title or a "View a PDF of the paper titled ..." line
   (which repeats the question's words) outranked the abstract. Excerpt selection now prefers
