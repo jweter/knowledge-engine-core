@@ -122,3 +122,27 @@ def test_cli_exports_and_refuses_overwrite_without_force(tmp_path: Path) -> None
         entrypoint.app, ["online-evidence-export-contract", str(destination), "--force"]
     )
     assert forced.exit_code == 0, forced.output
+
+
+@pytest.mark.parametrize("existing", [True, False])
+def test_force_rejects_schema_symlink_before_fixture_write(tmp_path: Path, existing: bool) -> None:
+    destination = tmp_path / "export"
+    destination.mkdir()
+    target = tmp_path / "outside"
+    if existing:
+        target.write_bytes(b"preserve")
+    link = destination / SCHEMA_FILE_NAME
+    try:
+        link.symlink_to(target)
+    except (OSError, NotImplementedError) as exc:
+        pytest.skip(f"Symlinks unavailable: {exc}")
+
+    with pytest.raises(OnlineEvidenceExportError, match="Schema"):
+        export_online_evidence_contract(destination, force=True)
+
+    assert list(destination.iterdir()) == [link]
+    assert link.is_symlink()
+    if existing:
+        assert target.read_bytes() == b"preserve"
+    else:
+        assert not target.exists()
