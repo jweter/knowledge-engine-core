@@ -46,6 +46,9 @@ def export_online_evidence_contract(directory: Path, *, force: bool = False) -> 
     else:
         directory.mkdir(parents=True)
 
+    if (directory / SCHEMA_FILE_NAME).is_symlink():
+        raise OnlineEvidenceExportError("Schema destination must not be a symbolic link.")
+
     write_golden_fixture(directory)
     # Bytes, not write_text: text mode turns "\n" into "\r\n" on Windows, so the exported schema
     # differed from the committed one there (the golden fixture above is already written as bytes).
