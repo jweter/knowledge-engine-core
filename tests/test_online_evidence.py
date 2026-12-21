@@ -532,6 +532,11 @@ def test_legacy_provider_coverage_does_not_invent_telemetry() -> None:
 @pytest.mark.parametrize(
     ("key", "value"),
     [
+        ("result_count", True),
+        ("result_count", 1.5),
+        ("latency_ms", False),
+        ("latency_ms", 2.5),
+        ("latency_ms", "10"),
         ("retry_attempt_count", -1),
         ("retry_attempt_count", True),
         ("rate_limited_observed", "yes"),

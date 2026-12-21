@@ -329,6 +329,10 @@ class ProviderCoverage:
             raise OnlineEvidenceError("Provider coverage needs a provider name.")
         if self.outcome not in _PROVIDER_OUTCOME_VALUES:
             raise OnlineEvidenceError(f"Unknown provider outcome: {self.outcome!r}.")
+        if type(self.result_count) is not int:
+            raise OnlineEvidenceError("Provider coverage result_count must be an integer.")
+        if self.latency_ms is not None and type(self.latency_ms) is not int:
+            raise OnlineEvidenceError("Provider coverage latency_ms must be an integer.")
         if self.result_count < 0:
             raise OnlineEvidenceError("Provider coverage result_count must not be negative.")
         if self.latency_ms is not None and self.latency_ms < 0:
