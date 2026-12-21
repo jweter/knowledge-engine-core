@@ -547,3 +547,9 @@ def test_legacy_provider_coverage_does_not_invent_telemetry() -> None:
 def test_provider_telemetry_rejects_invalid_values(key: str, value: object) -> None:
     with pytest.raises(OnlineEvidenceError, match=key):
         ProviderCoverage("openalex", "success", True, **{key: value})  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("provider, outcome", [(None, "success"), (b"x", "success"), ("x", [])])
+def test_invalid_coverage_identity_raises_domain_error(provider: object, outcome: object) -> None:
+    with pytest.raises(OnlineEvidenceError):
+        ProviderCoverage(provider, outcome, True)  # type: ignore[arg-type]

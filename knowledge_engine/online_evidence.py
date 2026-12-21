@@ -325,9 +325,9 @@ class ProviderCoverage:
     reuse_hit: bool | None = None
 
     def __post_init__(self) -> None:
-        if not self.provider.strip():
+        if not isinstance(self.provider, str) or not self.provider.strip():
             raise OnlineEvidenceError("Provider coverage needs a provider name.")
-        if self.outcome not in _PROVIDER_OUTCOME_VALUES:
+        if not isinstance(self.outcome, str) or self.outcome not in _PROVIDER_OUTCOME_VALUES:
             raise OnlineEvidenceError(f"Unknown provider outcome: {self.outcome!r}.")
         if type(self.result_count) is not int:
             raise OnlineEvidenceError("Provider coverage result_count must be an integer.")
