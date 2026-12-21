@@ -40,6 +40,12 @@ whether a claim is true.
 | `OnlineEvidenceBundle` | `question`, `sources`, `excerpts`, `claims` | Unique IDs; excerpts only from retrieved sources; citations only to known excerpts |
 | — optional `provider_coverage` (`ProviderCoverage[]`: `provider`, `outcome`, `attempted`, `result_count`, `latency_ms`, `reason`) and `completeness` (`complete`/`partial`/`failed`/absent) | — | Additive-only (2026-11): the federated discovery providers actually attempted for this question, mirroring `federated_discovery.ProviderStatus`/`FederatedSearchResult.completeness`. A consumer reading the bundle alone can now learn a provider was skipped, rate-limited or failed, via the computed `OnlineEvidenceBundle.degraded_providers` property, without a second CLI call against Core's internal FRD ledger. Closes issue #433 item 2 ("federated provider latency/degradation") for the online-research path and unblocks `knowledge-engine-ai`'s documented `provider_coverage`/`degraded_providers` ResearchReport fields (`docs/roadmap/research_report_v1.md`). |
 
+Provider coverage also preserves optional discovery-attempt telemetry: `retry_attempt_count`
+(non-negative integer), `rate_limited_observed`, `cache_hit`, and `reuse_hit` (booleans).
+A recovered rate limit remains visible even when the final provider outcome is successful.
+These are the existing provider-recorded facts, not new caching or retry behavior. Missing/null
+fields in historical bundles mean unreported; they are not interpreted as zero or false.
+
 `OnlineSource.from_observation` records the retrieval of a federated-discovery `ProviderObservation`
 (`knowledge_engine/federated_discovery.py`), carrying over its identifiers, provider and licence.
 

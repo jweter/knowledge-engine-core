@@ -185,6 +185,10 @@ def build_schema() -> dict[str, Any]:
         "result_count": {"type": "integer"},
         "latency_ms": _NULLABLE_INTEGER,
         "reason": _NULLABLE_STRING,
+        "retry_attempt_count": {"type": ["integer", "null"], "minimum": 0},
+        "rate_limited_observed": {"type": ["boolean", "null"]},
+        "cache_hit": {"type": ["boolean", "null"]},
+        "reuse_hit": {"type": ["boolean", "null"]},
     }
 
     required_bundle = required_fields_for_bundle()
@@ -356,7 +360,7 @@ def validate(
     root: Mapping[str, Any] | None = None,
     path: str = "$",
 ) -> list[str]:
-    """Check `instance` against a minimal (object/array/type/enum/const/$ref) subset of `schema`.
+    """Check an instance against the supported subset of the schema.
 
     Returns the problems found; an empty list means it validates. Unknown/extra
     object properties never fail -- the contract is additive-only, so a reader
@@ -381,6 +385,14 @@ def validate(
         if not _matches_type(instance, type_names):
             problems.append(f"{path}: expected type {type_names}, got {type(instance).__name__}.")
             return problems
+
+    if (
+        "minimum" in node
+        and isinstance(instance, (int, float))
+        and not isinstance(instance, bool)
+        and instance < node["minimum"]
+    ):
+        problems.append(f"{path}: expected at least {node['minimum']}, got {instance}.")
 
     if "enum" in node and instance not in node["enum"]:
         problems.append(f"{path}: {instance!r} is not one of {node['enum']}.")

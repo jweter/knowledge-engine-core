@@ -251,3 +251,26 @@ def test_cli_refuses_a_symbolic_link_output_even_with_force(
     )
     assert result.exit_code != 0
     assert target.read_text("utf-8") == "precious"
+
+
+@pytest.mark.parametrize(
+    ("key", "valid_value", "invalid_value"),
+    [
+        ("retry_attempt_count", 2, True),
+        ("retry_attempt_count", 0, -1),
+        ("rate_limited_observed", True, "yes"),
+        ("cache_hit", False, 1),
+        ("reuse_hit", True, "true"),
+    ],
+)
+def test_provider_telemetry_is_typed_and_optional(
+    key: str, valid_value: object, invalid_value: object
+) -> None:
+    schema = _load_committed_schema()
+    assert key not in schema["$defs"]["ProviderCoverage"]["required"]
+    bundle = _load_fixture()
+    assert validate(bundle, schema) == []
+    bundle["provider_coverage"][0][key] = valid_value
+    assert validate(bundle, schema) == []
+    bundle["provider_coverage"][0][key] = invalid_value
+    assert any(key in problem for problem in validate(bundle, schema))
