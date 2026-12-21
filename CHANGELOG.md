@@ -9,6 +9,11 @@ and uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **Online provider attempt telemetry (#433)**: preserve existing federated
+  retry counts, observed rate limits, cache hits and reuse hits in the online
+  evidence payload. Old bundles retain unknown telemetry; no provider behavior
+  or evidence/coverage classification changes.
+
 - **Open-access PubMed articles are retrieved as readable PMC pages**: `ke online-research`
   was handed a PDF `full_text_url` for open-access PubMed candidates, which the extractor
   (text, HTML and XML only) rejects as "unsupported content type", so a real biomedical

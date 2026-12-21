@@ -965,7 +965,10 @@ the supported CLI boundary, not import Core's internal Python modules.
 - `provider_coverage[]` (optional, additive 2026-11) records which federated
   discovery providers were actually attempted for this question --
   `provider`, `outcome`, `attempted`, `result_count`, `latency_ms`,
-  `reason` -- mirroring `federated_discovery.ProviderStatus`. `completeness`
+  `reason` -- mirroring `federated_discovery.ProviderStatus`. New results also
+  preserve optional `retry_attempt_count`, `rate_limited_observed`,
+  `cache_hit`, and `reuse_hit` exactly as recorded by the provider. Missing or
+  null telemetry remains unknown for old bundles. `completeness`
   (optional: `complete`/`partial`/`failed`) mirrors
   `FederatedSearchResult.completeness`. `OnlineEvidenceBundle.degraded_providers`
   is a computed property (not a wire field) over `provider_coverage` for an

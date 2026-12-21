@@ -962,6 +962,10 @@ def _research(
             result_count=status.result_count,
             latency_ms=status.latency_ms,
             reason=status.reason,
+            retry_attempt_count=status.retry_attempt_count,
+            rate_limited_observed=status.rate_limited_observed,
+            cache_hit=status.cache_hit,
+            reuse_hit=status.reuse_hit,
         )
         for status in discovery.provider_statuses
     )

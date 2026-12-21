@@ -508,3 +508,37 @@ def test_cli_rejects_misrepresented_contested_claim(tmp_path: Path) -> None:
     )
     assert result.exit_code == 1
     assert "status disagrees with its citations" in " ".join(result.output.split())
+
+
+def test_legacy_provider_coverage_does_not_invent_telemetry() -> None:
+    legacy = {
+        "schema": "ke-online-evidence/v1",
+        "question": "A traceable question",
+        "sources": [],
+        "excerpts": [],
+        "claims": [],
+        "provider_coverage": [{"provider": "openalex", "outcome": "empty", "attempted": True}],
+    }
+    bundle = OnlineEvidenceBundle.from_dict(legacy)
+    row = bundle.provider_coverage[0]
+    assert row.retry_attempt_count is None
+    assert row.rate_limited_observed is None
+    assert row.cache_hit is None
+    assert row.reuse_hit is None
+    for key in ("retry_attempt_count", "rate_limited_observed", "cache_hit", "reuse_hit"):
+        assert key not in bundle.to_dict()["provider_coverage"][0]
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("retry_attempt_count", -1),
+        ("retry_attempt_count", True),
+        ("rate_limited_observed", "yes"),
+        ("cache_hit", 1),
+        ("reuse_hit", "false"),
+    ],
+)
+def test_provider_telemetry_rejects_invalid_values(key: str, value: object) -> None:
+    with pytest.raises(OnlineEvidenceError, match=key):
+        ProviderCoverage("openalex", "success", True, **{key: value})  # type: ignore[arg-type]

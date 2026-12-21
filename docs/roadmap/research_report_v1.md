@@ -127,6 +127,12 @@ above without a second call against Core's internal FRD ledger. AI and Web
 must still opt into reading the new fields in their own report
 projection/rendering; this slice only makes the data available on the wire.
 
+**Issue #433 follow-up:** the online evidence contract preserves the existing
+retry count, observed rate-limit flag (including recovered attempts), cache
+hit and reuse hit facts in each provider coverage row. Historical rows may
+omit those fields; consumers must not treat their absence as zero or false.
+The new facts remain optional and do not change release/adequacy gates.
+
 ### `knowledge-engine-ai`
 
 AI owns research planning, adequacy, synthesis, and release discipline.

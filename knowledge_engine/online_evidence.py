@@ -318,6 +318,11 @@ class ProviderCoverage:
     result_count: int = 0
     latency_ms: int | None = None
     reason: str | None = None
+    # Older bundles did not carry these facts. None means unreported, not false.
+    retry_attempt_count: int | None = None
+    rate_limited_observed: bool | None = None
+    cache_hit: bool | None = None
+    reuse_hit: bool | None = None
 
     def __post_init__(self) -> None:
         if not self.provider.strip():
@@ -328,6 +333,19 @@ class ProviderCoverage:
             raise OnlineEvidenceError("Provider coverage result_count must not be negative.")
         if self.latency_ms is not None and self.latency_ms < 0:
             raise OnlineEvidenceError("Provider coverage latency_ms must not be negative.")
+        if self.retry_attempt_count is not None and (
+            type(self.retry_attempt_count) is not int or self.retry_attempt_count < 0
+        ):
+            raise OnlineEvidenceError(
+                "Provider coverage retry_attempt_count must be a non-negative integer."
+            )
+        for name, value in (
+            ("rate_limited_observed", self.rate_limited_observed),
+            ("cache_hit", self.cache_hit),
+            ("reuse_hit", self.reuse_hit),
+        ):
+            if value is not None and not isinstance(value, bool):
+                raise OnlineEvidenceError(f"Provider coverage {name} must be a boolean.")
 
 
 _PROVIDER_COVERAGE_FIELDS = frozenset(f.name for f in dataclasses.fields(ProviderCoverage))
@@ -413,6 +431,16 @@ class OnlineEvidenceBundle:
                     "result_count": p.result_count,
                     "latency_ms": p.latency_ms,
                     "reason": p.reason,
+                    **{
+                        name: value
+                        for name, value in (
+                            ("retry_attempt_count", p.retry_attempt_count),
+                            ("rate_limited_observed", p.rate_limited_observed),
+                            ("cache_hit", p.cache_hit),
+                            ("reuse_hit", p.reuse_hit),
+                        )
+                        if value is not None
+                    },
                 }
                 for p in self.provider_coverage
             ],

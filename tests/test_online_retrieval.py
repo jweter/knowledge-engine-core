@@ -694,7 +694,16 @@ def test_the_bundle_carries_degraded_provider_coverage_from_discovery(tmp_path: 
             return FederatedSearchResult(
                 query=query,
                 provider_statuses=(
-                    ProviderStatus("openalex", ProviderOutcome.SUCCESS, True, 1),
+                    ProviderStatus(
+                        "openalex",
+                        ProviderOutcome.SUCCESS,
+                        True,
+                        1,
+                        retry_attempt_count=2,
+                        rate_limited_observed=True,
+                        cache_hit=True,
+                        reuse_hit=True,
+                    ),
                     ProviderStatus(
                         "semantic_scholar",
                         ProviderOutcome.RATE_LIMITED,
@@ -726,6 +735,14 @@ def test_the_bundle_carries_degraded_provider_coverage_from_discovery(tmp_path: 
     assert coverage["semantic_scholar"].outcome == "rate_limited"
     assert coverage["semantic_scholar"].reason == "HTTP 429 from provider."
     assert coverage["arxiv"].attempted is False
+    assert coverage["openalex"].retry_attempt_count == 2
+    assert coverage["openalex"].rate_limited_observed is True
+    assert coverage["openalex"].cache_hit is True
+    assert coverage["openalex"].reuse_hit is True
+    assert coverage["semantic_scholar"].rate_limited_observed is True
+    assert coverage["semantic_scholar"].retry_attempt_count == 0
+    assert coverage["arxiv"].rate_limited_observed is False
+    assert coverage["arxiv"].cache_hit is False
     assert OnlineEvidenceBundle.from_dict(json.loads(json.dumps(bundle.to_dict()))) == bundle
 
 

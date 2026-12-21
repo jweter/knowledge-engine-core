@@ -191,6 +191,12 @@
         "attempted": {
           "type": "boolean"
         },
+        "cache_hit": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "latency_ms": {
           "type": [
             "integer",
@@ -212,6 +218,12 @@
         "provider": {
           "type": "string"
         },
+        "rate_limited_observed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "reason": {
           "type": [
             "string",
@@ -220,6 +232,19 @@
         },
         "result_count": {
           "type": "integer"
+        },
+        "retry_attempt_count": {
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "reuse_hit": {
+          "type": [
+            "boolean",
+            "null"
+          ]
         }
       },
       "required": [
