@@ -151,3 +151,15 @@ def test_related_journal_doi_does_not_silently_merge_preprint_with_journal_artic
     assert result[0].canonical_id == "arxiv:2408.12345v2"
     assert result[0].doi is None
     assert result[1].canonical_id == "doi:10.4/journal"
+
+
+def test_interleaved_duplicate_batches_preserve_every_provider_in_order() -> None:
+    batch = tuple(
+        _candidate("pubmed", str(i), title=str(i), doi=f"10.1000/{i % 2}")
+        for i in range(1000)
+    )
+    result = deduplicate_candidates_by_exact_doi(batch)
+    assert len(result) == 2
+    for index, item in enumerate(result):
+        assert item.title == str(index)
+        assert item.observations == tuple(c.observations[0] for c in batch[index::2])

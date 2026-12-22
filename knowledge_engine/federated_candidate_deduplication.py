@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from knowledge_engine.federated_discovery import FederatedCandidate
+from knowledge_engine.federated_discovery import FederatedCandidate, ProviderObservation
 from knowledge_engine.utils import normalize_doi
 
 
@@ -20,6 +20,7 @@ def deduplicate_candidates_by_exact_doi(
     """
 
     merged: list[FederatedCandidate] = []
+    grouped: dict[int, list[ProviderObservation]] = {}
     doi_indexes: dict[str, int] = {}
 
     for candidate in candidates:
@@ -34,11 +35,12 @@ def deduplicate_candidates_by_exact_doi(
             merged.append(_with_normalized_doi_identity(candidate, doi))
             continue
 
-        existing = merged[existing_index]
-        merged[existing_index] = replace(
-            existing,
-            observations=existing.observations + candidate.observations,
-        )
+        if existing_index not in grouped:
+            grouped[existing_index] = list(merged[existing_index].observations)
+        grouped[existing_index].extend(candidate.observations)
+
+    for index, observations in grouped.items():
+        merged[index] = replace(merged[index], observations=tuple(observations))
 
     return tuple(merged)
 
