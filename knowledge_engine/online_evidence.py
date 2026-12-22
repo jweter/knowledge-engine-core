@@ -138,7 +138,7 @@ class OnlineSource:
             raise OnlineEvidenceError(f"Unknown retrieval status: {self.status!r}.")
         _require_http_url(self.url)
         _require_utc_timestamp(self.retrieved_at)
-        if not self.provider.strip():
+        if not isinstance(self.provider, str) or not self.provider.strip():
             raise OnlineEvidenceError("A source must name the provider it was retrieved from.")
         expected = source_id_for(
             doi=self.doi, pmcid=self.pmcid, pmid=self.pmid, arxiv_id=self.arxiv_id, url=self.url

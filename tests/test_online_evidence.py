@@ -553,3 +553,11 @@ def test_provider_telemetry_rejects_invalid_values(key: str, value: object) -> N
 def test_invalid_coverage_identity_raises_domain_error(provider: object, outcome: object) -> None:
     with pytest.raises(OnlineEvidenceError):
         ProviderCoverage(provider, outcome, True)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("provider", [None, 42, [], b"PMC"])
+def test_source_requires_text_provider(provider: object) -> None:
+    from dataclasses import replace
+
+    with pytest.raises(OnlineEvidenceError, match="provider"):
+        replace(_retrieved(), provider=provider)  # type: ignore[arg-type]
