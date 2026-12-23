@@ -32,7 +32,7 @@ def normalize_whitespace(text: str) -> str:
 def normalize_doi(doi: str) -> str:
     """Normalize a DOI for deterministic comparison."""
 
-    return doi.strip().lower().removeprefix("https://doi.org/").removeprefix("doi:")
+    return doi.strip().lower().removeprefix("https://doi.org/").removeprefix("doi:").strip()
 
 
 def normalize_pmid(pmid: str) -> str:
