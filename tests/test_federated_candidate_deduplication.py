@@ -197,3 +197,11 @@ def test_legacy_resolver_links_preserve_provider_evidence() -> None:
         result = deduplicate_candidates_by_exact_doi((first, second))
         assert len(result) == 1
         assert result[0].observations == first.observations + second.observations
+
+
+def test_shared_placeholders_do_not_merge_unrelated_evidence() -> None:
+    for value in ("N/A", "unknown", "10.1234/", "10.1234/a b"):
+        first = _candidate("pubmed", "1", title="First", doi=value)
+        second = _candidate("crossref", "2", title="Second", doi=value)
+        pair = (first, second)
+        assert deduplicate_candidates_by_exact_doi(pair) == pair

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import replace
 
 from knowledge_engine.federated_discovery import FederatedCandidate, ProviderObservation
@@ -54,6 +55,9 @@ def _unambiguous_candidate_doi(candidate: FederatedCandidate) -> str | None:
     if len(asserted) != 1:
         return None
     doi = next(iter(asserted))
+    # Shared placeholders are not evidence of a common publication.
+    if not re.fullmatch(r"10\.[0-9]+(?:\.[0-9]+)*/\S+", doi):
+        return None
     # A prior DOI identity can veto reassignment, never establish a match.
     namespace, _, key = candidate.canonical_id.strip().partition(":")
     if namespace.casefold() == "doi" and normalize_doi(key) != doi:
