@@ -172,16 +172,19 @@ def test_conflicting_canonical_doi_cannot_reassign_provider_evidence() -> None:
         _candidate("crossref", "2", title="Second", observation_doi="10.1000/a"),
         canonical_id="doi:10.1000/b",
     )
-    assert deduplicate_candidates_by_exact_doi((first, disputed)) == (replace(
-        first, canonical_id="doi:10.1000/a"
-    ), disputed)
+    assert deduplicate_candidates_by_exact_doi((first, disputed)) == (
+        replace(first, canonical_id="doi:10.1000/a"),
+        disputed,
+    )
 
 
 def test_canonical_key_alone_is_not_provider_evidence() -> None:
     from dataclasses import replace
 
-    shell = replace(
-        _candidate("pubmed", "1", title="First"), canonical_id="doi:10.1000/a"
-    )
+    shell = replace(_candidate("pubmed", "1", title="First"), canonical_id="doi:10.1000/a")
     other = _candidate("crossref", "2", title="Second", doi="10.1000/a")
-    assert len(deduplicate_candidates_by_exact_doi((shell, other))) == 2
+    for pair in ((shell, other), (other, shell)):
+        result = deduplicate_candidates_by_exact_doi(pair)
+        assert tuple(item.observations for item in result) == tuple(
+            item.observations for item in pair
+        )
