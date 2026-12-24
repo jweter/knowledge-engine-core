@@ -53,7 +53,12 @@ def _unambiguous_candidate_doi(candidate: FederatedCandidate) -> str | None:
     }
     if len(asserted) != 1:
         return None
-    return next(iter(asserted))
+    doi = next(iter(asserted))
+    # A prior DOI identity can veto reassignment, never establish a match.
+    namespace, _, key = candidate.canonical_id.strip().partition(":")
+    if namespace.casefold() == "doi" and normalize_doi(key) != doi:
+        return None
+    return doi
 
 
 def _with_normalized_doi_identity(candidate: FederatedCandidate, doi: str) -> FederatedCandidate:
