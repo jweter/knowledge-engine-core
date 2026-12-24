@@ -32,7 +32,17 @@ def normalize_whitespace(text: str) -> str:
 def normalize_doi(doi: str) -> str:
     """Normalize a DOI for deterministic comparison."""
 
-    return doi.strip().lower().removeprefix("https://doi.org/").removeprefix("doi:").strip()
+    value = doi.strip().lower()
+    for prefix in (
+        "https://doi.org/",
+        "http://doi.org/",
+        "https://dx.doi.org/",
+        "http://dx.doi.org/",
+    ):
+        if value.startswith(prefix):
+            value = value[len(prefix) :]
+            break
+    return value.removeprefix("doi:").strip()
 
 
 def normalize_pmid(pmid: str) -> str:

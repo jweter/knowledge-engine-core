@@ -188,3 +188,12 @@ def test_canonical_key_alone_is_not_provider_evidence() -> None:
         assert tuple(item.observations for item in result) == tuple(
             item.observations for item in pair
         )
+
+
+def test_legacy_resolver_links_preserve_provider_evidence() -> None:
+    first = _candidate("pubmed", "1", title="First", doi="10.1000/a")
+    for prefix in ("http://doi.org/", "https://dx.doi.org/", "http://dx.doi.org/"):
+        second = _candidate("crossref", "2", title="Second", doi=prefix + "10.1000/A")
+        result = deduplicate_candidates_by_exact_doi((first, second))
+        assert len(result) == 1
+        assert result[0].observations == first.observations + second.observations
