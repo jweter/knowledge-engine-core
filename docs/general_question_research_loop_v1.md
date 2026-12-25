@@ -132,9 +132,10 @@ corpus (`DuplicateQueryRepository.paper_by_normalized_doi` / `.paper_by_pmid`
 / `.paper_by_arxiv_id` / `.paper_by_pmcid`) before any budget/eligibility
 logic runs, and the first match is reported as `already_indexed` with the
 existing `Paper.id` attached and a reason naming which identity matched — it
-never competes with genuinely new candidates for the full-text acquisition
-budget, and omitting `session` preserves the prior snapshot-only behavior
-exactly. Schema version 13 (`knowledge_engine/database.py`) added
+never competes with genuinely new candidates for either the candidate
+budget or the full-text acquisition budget. Other requested IDs retain
+their original positional budget accounting, and omitting `session`
+preserves the prior snapshot-only behavior exactly. Schema version 13 (`knowledge_engine/database.py`) added
 `papers.pmid` and `papers.arxiv_id` as nullable, uniquely indexed columns;
 schema version 15 added `papers.pmcid` the same way. All three migrations are
 purely additive (existing rows have `NULL` until backfilled). The four GQR

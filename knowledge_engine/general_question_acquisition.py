@@ -255,7 +255,9 @@ def build_acquisition_plan(
             )
             continue
 
-        if ordinal >= request.max_candidates:
+        # Previously resolved corpus hits occupy neither acquisition budget.
+        # Preserve the original ordinal accounting for other requested IDs.
+        if ordinal - already_indexed >= request.max_candidates:
             skipped += 1
             items.append(_budget_item(candidate, identity))
             continue

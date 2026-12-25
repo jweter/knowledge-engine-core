@@ -7,6 +7,9 @@ and uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+- Fixed acquisition candidate-budget accounting so already-indexed corpus hits
+  do not starve new eligible sources at a tight candidate limit (#433).
+
 ### Fixed
 
 - **Online provider attempt telemetry (#433)**: preserve existing federated
