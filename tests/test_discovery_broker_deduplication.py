@@ -70,10 +70,12 @@ def test_broker_reports_provider_counts_before_dedup_and_one_canonical_candidate
 
 
 def test_control_characters_cannot_establish_shared_publication_identity() -> None:
-    for doi in ("10.1000/a\x00b", "10.1000/a\x7fb"):
-        broker = FederatedDiscoveryBroker((
-            FakeProvider("pubmed", _candidate("pubmed", "123", doi)),
-            FakeProvider("crossref", _candidate("crossref", "456", doi)),
-        ))
+    for doi in ("10.1000/a\x00b", "10.1000/a\x7fb", "10.1000/a\x80b"):
+        broker = FederatedDiscoveryBroker(
+            (
+                FakeProvider("pubmed", _candidate("pubmed", "123", doi)),
+                FakeProvider("crossref", _candidate("crossref", "456", doi)),
+            )
+        )
         result = broker.search(DiscoveryQuery(text="distinct works"))
         assert tuple(c.canonical_id for c in result.candidates) == ("pubmed:123", "crossref:456")
