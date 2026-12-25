@@ -70,7 +70,13 @@ def test_broker_reports_provider_counts_before_dedup_and_one_canonical_candidate
 
 
 def test_control_characters_cannot_establish_shared_publication_identity() -> None:
-    for doi in ("10.1000/a\x00b", "10.1000/a\x7fb", "10.1000/a\x80b"):
+    for doi in (
+        "10.1000/a\x00b",
+        "10.1000/a\x7fb",
+        "10.1000/a\x80b",
+        "\x1c10.1000/a",
+        "10.1000/a\x85",
+    ):
         broker = FederatedDiscoveryBroker(
             (
                 FakeProvider("pubmed", _candidate("pubmed", "123", doi)),
