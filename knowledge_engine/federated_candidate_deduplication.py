@@ -56,7 +56,7 @@ def _unambiguous_candidate_doi(candidate: FederatedCandidate) -> str | None:
         return None
     doi = next(iter(asserted))
     # Shared placeholders are not evidence of a common publication.
-    if not re.fullmatch(r"10\.[0-9]+(?:\.[0-9]+)*/\S+", doi):
+    if not re.fullmatch(r"10\.[0-9]+(?:\.[0-9]+)*/[^\s\x00-\x1f\x7f-\x9f]+", doi):
         return None
     # A prior DOI identity can veto reassignment, never establish a match.
     namespace, _, key = candidate.canonical_id.strip().partition(":")
