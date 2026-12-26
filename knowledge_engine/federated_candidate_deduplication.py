@@ -47,9 +47,9 @@ def deduplicate_candidates_by_exact_doi(
 
 
 def _unambiguous_candidate_doi(candidate: FederatedCandidate) -> str | None:
-    # Normalization strips record separators and NEL before validation.
+    # Normalization strips vertical whitespace, record separators and NEL before validation.
     values = (candidate.doi, *(item.doi for item in candidate.observations))
-    if any(re.search(r"[\x1c-\x1f\x85]", value) for value in values if value):
+    if any(re.search(r"[\x0b\x0c\x1c-\x1f\x85]", value) for value in values if value):
         return None
     asserted = {
         normalized for value in values if value is not None and (normalized := normalize_doi(value))
@@ -62,7 +62,9 @@ def _unambiguous_candidate_doi(candidate: FederatedCandidate) -> str | None:
         return None
     # A prior DOI identity can veto reassignment, never establish a match.
     namespace, _, key = candidate.canonical_id.strip().partition(":")
-    if namespace.casefold() == "doi" and normalize_doi(key) != doi:
+    if namespace.casefold() == "doi" and (
+        re.search(r"[\x0b\x0c\x1c-\x1f\x85]", candidate.canonical_id) or normalize_doi(key) != doi
+    ):
         return None
     return doi
 
