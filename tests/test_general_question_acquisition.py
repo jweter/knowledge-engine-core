@@ -428,12 +428,15 @@ def test_already_indexed_candidate_is_reported_instead_of_reacquired(tmp_path: P
         assert plan.resolved_candidate_count == 1
 
 
-def test_already_indexed_candidate_does_not_consume_full_text_budget(tmp_path: Path) -> None:
+@pytest.mark.parametrize("max_candidates", [1, 2])
+def test_already_indexed_candidate_does_not_consume_acquisition_budget(
+    tmp_path: Path, max_candidates: int
+) -> None:
     # Two candidates are each independently full-text eligible, but only one
     # full-text acquisition is budgeted. The first is already indexed; if
-    # that consumed the full-text budget slot, the genuinely new second
-    # candidate would be starved (skipped_budget) even though nothing new
-    # actually needed to be acquired for the first.
+    # that consumed either budget slot, the genuinely new second candidate
+    # would be starved (skipped_budget) even though nothing new actually
+    # needed to be acquired for the first.
     already_indexed_candidate = FederatedCandidate(
         canonical_id="doi:10.1000/creatine",
         title="Creatine supplementation and maximal strength",
@@ -489,7 +492,7 @@ def test_already_indexed_candidate_does_not_consume_full_text_budget(tmp_path: P
         search_run_id=run_id,
         research_question_id="rq",
         candidate_ids=("doi:10.1000/creatine", "doi:10.1000/new-creatine-trial"),
-        max_candidates=2,
+        max_candidates=max_candidates,
         max_full_text_acquisitions=1,
     )
 
@@ -514,6 +517,18 @@ def test_already_indexed_candidate_does_not_consume_full_text_budget(tmp_path: P
     ]
     assert plan.already_indexed_count == 1
     assert plan.full_text_selected_count == 1
+    assert plan.skipped_budget_count == 0
+
+    # With no persisted corpus lookup, the original candidate/full-text limits
+    # still apply; no additional candidate is admitted by the reuse exemption.
+    snapshot_plan = build_acquisition_plan(request, ledger_root=tmp_path)
+    assert snapshot_plan.full_text_selected_count == 1
+    assert snapshot_plan.skipped_budget_count == 1
+    assert snapshot_plan.items[1].reason == (
+        "candidate_budget_exhausted"
+        if max_candidates == 1
+        else "full_text_acquisition_budget_exhausted"
+    )
 
 
 def test_already_indexed_candidate_matches_by_pmid_when_no_doi(tmp_path: Path) -> None:
