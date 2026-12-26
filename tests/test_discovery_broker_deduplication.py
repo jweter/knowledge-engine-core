@@ -93,7 +93,7 @@ def test_corrupt_prior_doi_identity_vetoes_merge() -> None:
     )
 
     doi = "10.1000/example"
-    for key in ("\x1c" + doi, doi + "\x85"):
+    for key in ("\x1c" + doi, doi + "\x85", doi + "\x0b", "\x0c" + doi):
         first = _candidate("doi", key, doi)
         second = _candidate("crossref", "456", doi)
         result = deduplicate_candidates_by_exact_doi((first, second))
