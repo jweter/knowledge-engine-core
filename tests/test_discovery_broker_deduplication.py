@@ -88,7 +88,9 @@ def test_control_characters_cannot_establish_shared_publication_identity() -> No
 
 
 def test_corrupt_prior_doi_identity_vetoes_merge() -> None:
-    from knowledge_engine.federated_candidate_deduplication import deduplicate_candidates_by_exact_doi
+    from knowledge_engine.federated_candidate_deduplication import (
+        deduplicate_candidates_by_exact_doi,
+    )
 
     doi = "10.1000/example"
     for key in ("\x1c" + doi, doi + "\x85"):
@@ -97,3 +99,4 @@ def test_corrupt_prior_doi_identity_vetoes_merge() -> None:
         result = deduplicate_candidates_by_exact_doi((first, second))
         assert len(result) == 2
         assert result[0] == first
+        assert result[1].canonical_id == f"doi:{doi}"
