@@ -32,7 +32,7 @@ def normalize_whitespace(text: str) -> str:
 def normalize_doi(doi: str) -> str:
     """Normalize a DOI for deterministic comparison."""
 
-    value = doi.strip().lower()
+    value = doi.strip().lower().removeprefix("doi:").lstrip()
     for prefix in (
         "https://doi.org/",
         "http://doi.org/",
