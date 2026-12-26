@@ -7,6 +7,9 @@ and uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+- Fixed public federated discovery snapshots accepting a mismatched provider
+  coverage summary when query and aggregate counts happened to agree (#402).
+
 - Fixed acquisition candidate-budget accounting so already-indexed corpus hits
   do not starve new eligible sources at a tight candidate limit (#433).
 

@@ -605,6 +605,12 @@ empty-candidates shape (no candidate had two differing provider
 observations in that run, which is itself the correct, non-inferred state,
 not a placeholder).
 
+Issue #402 maintenance (2026-12-26): the snapshot join now checks the
+provider coverage lists in addition to the aggregate counts and query.
+Two different persisted runs with identical totals can no longer be joined
+when their provider summaries disagree. No new fields or provider calls;
+the existing end-to-end research acceptance remains separate.
+
 Exit criteria:
 
 - DOI duplicates collapse to one candidate without losing provider provenance; **met**
