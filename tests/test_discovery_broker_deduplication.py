@@ -85,3 +85,15 @@ def test_control_characters_cannot_establish_shared_publication_identity() -> No
         )
         result = broker.search(DiscoveryQuery(text="distinct works"))
         assert tuple(c.canonical_id for c in result.candidates) == ("pubmed:123", "crossref:456")
+
+
+def test_corrupt_prior_doi_identity_vetoes_merge() -> None:
+    from knowledge_engine.federated_candidate_deduplication import deduplicate_candidates_by_exact_doi
+
+    doi = "10.1000/example"
+    for key in ("\x1c" + doi, doi + "\x85"):
+        first = _candidate("doi", key, doi)
+        second = _candidate("crossref", "456", doi)
+        result = deduplicate_candidates_by_exact_doi((first, second))
+        assert len(result) == 2
+        assert result[0] == first
