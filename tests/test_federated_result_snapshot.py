@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
@@ -13,7 +14,11 @@ from knowledge_engine.federated_discovery import (
     ProviderStatus,
 )
 from knowledge_engine.federated_result_snapshot import build_public_federated_result_payload
-from knowledge_engine.federated_search_ledger import SearchCoverageReport
+from knowledge_engine.federated_search_ledger import (
+    FederatedSearchLedger,
+    SearchCoverageReport,
+    build_search_coverage_report,
+)
 
 
 def _result() -> FederatedSearchResult:
@@ -105,6 +110,20 @@ def _mismatched_coverage(field: str) -> SearchCoverageReport:
         return replace(coverage, raw_observation_count=0)
     if field == "total_retry_attempts":
         return replace(coverage, total_retry_attempts=5)
+    if field == "providers_requested":
+        return replace(coverage, providers_requested=("openalex",))
+    if field == "providers_attempted":
+        return replace(coverage, providers_attempted=())
+    if field == "providers_completed":
+        return replace(coverage, providers_completed=("openalex",))
+    if field == "providers_failed":
+        return replace(coverage, providers_failed=("openalex",))
+    if field == "providers_rate_limited":
+        return replace(coverage, providers_rate_limited=("pubmed",))
+    if field == "providers_cache_hit":
+        return replace(coverage, providers_cache_hit=("pubmed",))
+    if field == "providers_reuse_hit":
+        return replace(coverage, providers_reuse_hit=("pubmed",))
     raise AssertionError(f"Unhandled mismatch field: {field}")
 
 
@@ -184,6 +203,13 @@ def test_public_snapshot_exposes_provider_disagreement_without_picking_a_winner(
         "raw_observation_count",
         "total_retry_attempts",
         "candidate_count",
+        "providers_requested",
+        "providers_attempted",
+        "providers_completed",
+        "providers_failed",
+        "providers_rate_limited",
+        "providers_cache_hit",
+        "providers_reuse_hit",
     ],
 )
 def test_public_snapshot_rejects_mismatched_provenance(field: str) -> None:
@@ -191,3 +217,43 @@ def test_public_snapshot_rejects_mismatched_provenance(field: str) -> None:
 
     with pytest.raises(ValueError, match=field):
         build_public_federated_result_payload(_result(), coverage)
+
+
+def test_public_snapshot_binds_coverage_to_the_correct_provider_run(tmp_path: Path) -> None:
+    result = replace(
+        _result(),
+        provider_statuses=(
+            ProviderStatus(
+                provider=" PubMed ",
+                outcome=ProviderOutcome.SUCCESS,
+                attempted=True,
+                result_count=1,
+                cache_hit=True,
+                reuse_hit=True,
+            ),
+            ProviderStatus(
+                provider="Open Alex",
+                outcome=ProviderOutcome.RATE_LIMITED,
+                attempted=True,
+                retry_attempt_count=1,
+            ),
+            ProviderStatus(provider="Crossref", outcome=ProviderOutcome.SKIPPED, attempted=False),
+        ),
+    )
+    ledger = FederatedSearchLedger(tmp_path)
+    coverage = build_search_coverage_report(ledger.record(result))
+    assert build_public_federated_result_payload(result, coverage)["coverage"] == coverage.to_dict()
+
+    # The other run has exactly the same query, completeness, counts and
+    # total retries, but a different provider made the successful attempt.
+    other = replace(
+        result,
+        provider_statuses=(
+            replace(result.provider_statuses[1], provider=" PubMed "),
+            replace(result.provider_statuses[0], provider="Open Alex"),
+            result.provider_statuses[2],
+        ),
+    )
+    other_coverage = build_search_coverage_report(ledger.record(other))
+    with pytest.raises(ValueError, match="providers_completed"):
+        build_public_federated_result_payload(result, other_coverage)

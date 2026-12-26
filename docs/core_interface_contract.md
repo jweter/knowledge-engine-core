@@ -356,7 +356,12 @@ itself, but may need to trigger for a specific paper):**
   normalized query, year bounds, per-provider limit, which providers
   completed/failed -- FRD-5/FRD-6), and a `provider_disagreements` block
   (conflicting provider-observed metadata for the same candidate, with no
-  provider treated as authoritative -- FRD-5). No credentials, internal
+  provider treated as authoritative -- FRD-5). Snapshot composition rejects
+  a coverage summary whose requested, attempted, completed, failed,
+  rate-limited, cache-hit or reuse-hit provider lists differ from the live
+  result after ledger-style provider name normalization. This does not change
+  the JSON shape or provide a cryptographic identity check for a run; it
+  prevents inconsistent published provider coverage (#402). No credentials, internal
   ledger context, or provider-native raw responses are included. A separate discovery mode from
   `discovery-cycle-run` above --
   provider-neutral and not scoped to a single corpus's adjudication rules;
