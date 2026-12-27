@@ -118,6 +118,12 @@ this command existed, the schema/planner were built and unit-tested but
 callable only from a test file, unreachable to `knowledge-engine-ai` even
 though that layer consumes Core strictly through this CLI's JSON boundary.
 
+For #433's durable acquisition-plan funnel, the ledger rejects inconsistent
+counts both before writing a record and when loading historical records:
+requested = resolved + missing, and resolved = already indexed + selected for
+full text + metadata only + skipped budget. Negative and boolean counts also
+fail closed; valid version-1 records retain the same JSON contract.
+
 ### CORE-GQR-2 - Candidate identity and reuse
 - DOI/PMID/arXiv/provider identity resolution;
 - detect already indexed sources;

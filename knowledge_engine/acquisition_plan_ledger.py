@@ -54,6 +54,39 @@ class AcquisitionPlanRunRecord:
     provider_failures: tuple[str, ...]
     duration_ms: int
 
+    def __post_init__(self) -> None:
+        # Apply the same accounting invariant when creating or loading a record.
+        # Without it, individually valid integers can describe an impossible funnel.
+        for field in (
+            "requested_candidate_count",
+            "resolved_candidate_count",
+            "already_indexed_count",
+            "full_text_selected_count",
+            "metadata_only_count",
+            "skipped_budget_count",
+            "missing_candidate_count",
+        ):
+            value = getattr(self, field)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise ValueError(f"Acquisition plan field {field} must be non-negative.")
+
+        if self.requested_candidate_count != (
+            self.resolved_candidate_count + self.missing_candidate_count
+        ):
+            raise ValueError(
+                "Acquisition plan requested_candidate_count must equal resolved plus missing."
+            )
+        if self.resolved_candidate_count != (
+            self.already_indexed_count
+            + self.full_text_selected_count
+            + self.metadata_only_count
+            + self.skipped_budget_count
+        ):
+            raise ValueError(
+                "Acquisition plan resolved_candidate_count must equal indexed, "
+                "full-text selected, metadata-only and budget-skipped counts."
+            )
+
     def to_dict(self) -> dict[str, Any]:
         payload = asdict(self)
         payload["provider_failures"] = list(self.provider_failures)
