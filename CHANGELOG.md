@@ -7,6 +7,9 @@ and uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+- Fixed acquisition-plan ledger records accepting impossible candidate-funnel
+  counts when writing or reading persisted observations (#433).
+
 - Fixed public federated discovery snapshots accepting a mismatched provider
   coverage summary when query and aggregate counts happened to agree (#402).
 

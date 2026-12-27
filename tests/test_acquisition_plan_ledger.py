@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from uuid import UUID
@@ -89,6 +90,76 @@ def test_load_raises_on_malformed_json(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="malformed"):
         ledger.load(str(_PLAN_ID))
+
+
+@pytest.mark.parametrize(
+    ("invalid_plan", "expected"),
+    [
+        (replace(_plan(), requested_candidate_count=99), "requested_candidate_count"),
+        (replace(_plan(), missing_candidate_count=99), "requested_candidate_count"),
+        (replace(_plan(), already_indexed_count=99), "resolved_candidate_count"),
+        (replace(_plan(), full_text_selected_count=99), "resolved_candidate_count"),
+        (replace(_plan(), metadata_only_count=99), "resolved_candidate_count"),
+        (replace(_plan(), skipped_budget_count=99), "resolved_candidate_count"),
+    ],
+)
+def test_record_rejects_inconsistent_funnel_counts(
+    tmp_path: Path, invalid_plan: GeneralQuestionAcquisitionPlan, expected: str
+) -> None:
+    ledger = AcquisitionPlanLedger(tmp_path, id_factory=lambda: _PLAN_ID)
+
+    with pytest.raises(ValueError, match=expected):
+        ledger.record(invalid_plan)
+
+    assert not (tmp_path / f"{_PLAN_ID}.json").exists()
+
+
+@pytest.mark.parametrize(
+    ("field", "expected"),
+    [
+        ("requested_candidate_count", "requested_candidate_count"),
+        ("missing_candidate_count", "requested_candidate_count"),
+        ("already_indexed_count", "resolved_candidate_count"),
+        ("full_text_selected_count", "resolved_candidate_count"),
+        ("metadata_only_count", "resolved_candidate_count"),
+        ("skipped_budget_count", "resolved_candidate_count"),
+    ],
+)
+def test_load_rejects_inconsistent_funnel_counts(tmp_path: Path, field: str, expected: str) -> None:
+    ledger = AcquisitionPlanLedger(tmp_path, id_factory=lambda: _PLAN_ID)
+    ledger.record(_plan())
+    path = tmp_path / f"{_PLAN_ID}.json"
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload[field] = 99
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    with pytest.raises(ValueError, match=expected):
+        ledger.load(str(_PLAN_ID))
+
+    with pytest.raises(ValueError, match=expected):
+        ledger.list_by_search_run_id("00000000-0000-0000-0000-000000000001")
+
+
+def test_record_rejects_negative_or_boolean_counts(tmp_path: Path) -> None:
+    ledger = AcquisitionPlanLedger(tmp_path, id_factory=lambda: _PLAN_ID)
+    # The two accounting equations still balance in both malformed plans.
+    for invalid in (
+        replace(_plan(), already_indexed_count=-1, full_text_selected_count=4),
+        replace(_plan(), already_indexed_count=True),
+    ):
+        with pytest.raises(ValueError, match="already_indexed_count"):
+            ledger.record(invalid)
+        assert not (tmp_path / f"{_PLAN_ID}.json").exists()
+
+
+def test_round_trip_with_nonzero_budget_skips(tmp_path: Path) -> None:
+    ledger = AcquisitionPlanLedger(tmp_path, id_factory=lambda: _PLAN_ID)
+    plan = replace(_plan(), metadata_only_count=0, skipped_budget_count=1)
+
+    recorded = ledger.record(plan)
+
+    assert ledger.load(str(_PLAN_ID)) == recorded
+    assert recorded.skipped_budget_count == 1
 
 
 def test_list_by_search_run_id_returns_matches_newest_first(tmp_path: Path) -> None:
