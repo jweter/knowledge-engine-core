@@ -1993,19 +1993,20 @@ files = [
 
 [[package]]
 name = "qdrant-client"
-version = "1.20.1"
+version = "1.21.0"
 description = "Client library for the Qdrant vector search engine"
 optional = true
-python-versions = ">=3.10"
+python-versions = ">=3.11"
 groups = ["main"]
 markers = "extra == \"vector\""
 files = [
-    {file = "qdrant_client-1.20.1-py3-none-any.whl", hash = "sha256:23f0fd869d8a489d5b991aa4bb78d38c43daf6c1175a67a817b9f94422fd4fe4"},
-    {file = "qdrant_client-1.20.1.tar.gz", hash = "sha256:086bdc16b0421e79ed947bce905359e75730ef3c6cff13c92adbbf0bb7bbf445"},
+    {file = "qdrant_client-1.21.0-py3-none-any.whl", hash = "sha256:d3230b84d9fbee48fe11f66d57d2d6188182dda4e4f3db7c8e9fea3293a42cc3"},
+    {file = "qdrant_client-1.21.0.tar.gz", hash = "sha256:c840b198551a32cc74dcb59392b30c6d5436cf3abce2938e55ff033e4570188d"},
 ]
 
 [package.dependencies]
-grpcio = ">=1.41.0"
+certifi = ">=2026.10.19"
+grpcio = ">=1.49.1"
 httpx = {version = ">=0.20.0", extras = ["http2"]}
 numpy = [
     {version = ">=1.26", markers = "python_version == \"3.12\""},
@@ -2018,8 +2019,8 @@ pydantic = ">=1.10.8,<2.0 || >=2.2.dev0,!=2.2.0"
 urllib3 = ">=1.26.14,<3"
 
 [package.extras]
-fastembed = ["fastembed (>=0.9,<0.10)"]
-fastembed-gpu = ["fastembed-gpu (>=0.9,<0.10)"]
+fastembed = ["fastembed (>=0.10,<0.11)"]
+fastembed-gpu = ["fastembed-gpu (>=0.10,<0.11)"]
 
 [[package]]
 name = "regex"
