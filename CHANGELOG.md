@@ -7,6 +7,9 @@ and uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+- Fixed persisted federated-search candidate counts that disagree with an explicit
+  candidate snapshot, preserving legacy runs without snapshots (#433).
+
 - Fixed acquisition-plan ledger records accepting impossible candidate-funnel
   counts when writing or reading persisted observations (#433).
 

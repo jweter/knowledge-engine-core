@@ -505,6 +505,9 @@ def _record_from_payload(payload: object, *, expected_run_id: str) -> SearchRunR
     if not isinstance(candidates_payload, list):
         raise ValueError("Federated search-run candidates must be a JSON array.")
     candidates = tuple(_candidate_from_payload(item) for item in candidates_payload)
+    candidate_count = _required_nonnegative_int(payload, "candidate_count")
+    if "candidates" in payload and candidate_count != len(candidates):
+        raise ValueError("Federated search-run candidate_count does not match candidates.")
 
     return SearchRunRecord(
         schema_version=LEDGER_SCHEMA_VERSION,
@@ -515,7 +518,7 @@ def _record_from_payload(payload: object, *, expected_run_id: str) -> SearchRunR
         year_to=_optional_int(payload, "year_to"),
         limit_per_provider=_required_nonnegative_int(payload, "limit_per_provider", minimum=1),
         completeness=completeness,
-        candidate_count=_required_nonnegative_int(payload, "candidate_count"),
+        candidate_count=candidate_count,
         providers=providers,
         initiated_by=_payload_optional_string(payload, "initiated_by"),
         project_id=_payload_optional_string(payload, "project_id"),

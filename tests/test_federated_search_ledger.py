@@ -735,3 +735,32 @@ def test_load_rejects_malformed_or_wrong_schema_record(tmp_path: Path) -> None:
     )
     with pytest.raises(ValueError, match="schema version"):
         ledger.load(str(_RUN_ID))
+
+
+@pytest.mark.parametrize("candidate_count", [0, 2])
+def test_load_rejects_explicit_candidate_count_mismatch(
+    tmp_path: Path, candidate_count: int
+) -> None:
+    ledger = _ledger(tmp_path)
+    recorded = ledger.record(_result())
+    path = tmp_path / f"{recorded.search_run_id}.json"
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload["candidate_count"] = candidate_count
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="candidate_count.*candidates"):
+        ledger.load(recorded.search_run_id)
+
+
+def test_load_rejects_explicit_empty_candidate_snapshot_with_nonzero_count(
+    tmp_path: Path,
+) -> None:
+    ledger = _ledger(tmp_path)
+    recorded = ledger.record(_result())
+    path = tmp_path / f"{recorded.search_run_id}.json"
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload["candidates"] = []
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="candidate_count.*candidates"):
+        ledger.coverage_report(recorded.search_run_id)
