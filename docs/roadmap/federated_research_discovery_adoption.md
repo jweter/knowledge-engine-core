@@ -748,6 +748,11 @@ corresponding `knowledge-engine-ai` `ke_client` wrapper and Web's own
 tracked-question/diff-rendering work remain out of scope for this repo and
 are tracked in their own repositories.
 
+**Integrity follow-up (#433 item 3):** A persisted search run with an explicit
+candidate array must have a matching candidate count. Inconsistent records fail
+closed rather than report misleading funnel totals. Older records that omit
+the candidate array remain readable with their recorded aggregate count.
+
 **Second follow-up (still FRD-6): candidate-snapshot persistence and
 `federated-coverage-report --output`.** After the above follow-up merged,
 `knowledge-engine-web` implemented WEB-FRD-5 design doc items 5-6 in full
